@@ -37,24 +37,18 @@ public final class CedarQueryParameters {
   // The draft a new version is taken from, when the caller names it rather than the server choosing.
   public static final String QP_DRAFT_ID = "draft_id";
   public static final String QP_COMPACT = "compact";
-  public static final String QP_INPUT = "input";
-  public static final String QP_TYPE = "type";
   public static final String QP_KIND = "kind";
-  public static final String QP_STATE = "state";
   public static final String QP_LANG = "lang";
   public static final String QP_SCOPE = "scope";
   public static final String QP_SUGGEST = "suggest";
   public static final String QP_EXACT = "exact";
   public static final String QP_EXACT_MATCH = "exact_match";
-  public static final String QP_SOURCE = "source";
   public static final String QP_SOURCES = "sources";
   public static final String QP_SOURCE_ACRONYM = "source_acronym";
   public static final String QP_COLLECTION = "collection";
   public static final String QP_VERSION_ID = "version_id";
   public static final String QP_TERM_IRI = "term_iri";
   public static final String QP_PROPERTY_IRI = "property_iri";
-  public static final String QP_SUBTREE_ROOT_ID = "subtree_root_id";
-  public static final String QP_URI = "uri";
   public static final String QP_MAX_DEPTH = "max_depth";
   public static final String QP_INCLUDE_DETAILS = "include_details";
   public static final String QP_REQUIRE_DEFINITIONS = "require_definitions";
