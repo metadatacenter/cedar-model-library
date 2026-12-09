@@ -1,5 +1,6 @@
 package org.metadatacenter.model;
 
+import org.jspecify.annotations.Nullable;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
@@ -20,7 +21,7 @@ public enum BiboStatus {
   }
 
   @JsonCreator
-  public static BiboStatus forValue(String value) {
+  public static @Nullable BiboStatus forValue(@Nullable String value) {
     for (BiboStatus t : values()) {
       if (t.getValue().equals(value)) {
         return t;

@@ -19,11 +19,6 @@ public enum IsRoot {
 
   @JsonCreator
   public static IsRoot forValue(boolean value) {
-    for (IsRoot t : values()) {
-      if (t.getValue() == value) {
-        return t;
-      }
-    }
-    return null;
+    return value ? TRUE : FALSE;
   }
 }

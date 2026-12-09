@@ -19,11 +19,6 @@ public enum IsSystem {
 
   @JsonCreator
   public static IsSystem forValue(boolean value) {
-    for (IsSystem t : values()) {
-      if (t.getValue() == value) {
-        return t;
-      }
-    }
-    return null;
+    return value ? TRUE : FALSE;
   }
 }

@@ -1,5 +1,6 @@
 package org.metadatacenter.model;
 
+import org.jspecify.annotations.Nullable;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
@@ -10,9 +11,10 @@ public class ResourceVersion implements Comparable<ResourceVersion> {
 
   private String value;
   private boolean valid;
-  private Integer major;
-  private Integer minor;
-  private Integer patch;
+  // Set by validate when the value is a valid version, and absent otherwise.
+  private @Nullable Integer major;
+  private @Nullable Integer minor;
+  private @Nullable Integer patch;
 
   public static ResourceVersion ZERO_ZERO_ONE = ResourceVersion.forValue("0.0.1");
 
@@ -56,7 +58,7 @@ public class ResourceVersion implements Comparable<ResourceVersion> {
     return new ResourceVersion(value);
   }
 
-  private static Integer getInteger(String s) {
+  private static @Nullable Integer getInteger(String s) {
     try {
       return Integer.parseInt(s);
     } catch (NumberFormatException e) {
@@ -75,15 +77,23 @@ public class ResourceVersion implements Comparable<ResourceVersion> {
     if (!this.valid) {
       return Comparator.nullsFirst(String::compareTo).compare(this.value, o.value);
     }
-    int majorComparison = Integer.compare(this.major, o.major);
+    int majorComparison = Integer.compare(part(this.major), part(o.major));
     if (majorComparison != 0) {
       return majorComparison;
     }
-    int minorComparison = Integer.compare(this.minor, o.minor);
+    int minorComparison = Integer.compare(part(this.minor), part(o.minor));
     if (minorComparison != 0) {
       return minorComparison;
     }
-    return Integer.compare(this.patch, o.patch);
+    return Integer.compare(part(this.patch), part(o.patch));
+  }
+
+  /** A part of a valid version, which validate sets for every part. */
+  private static int part(@Nullable Integer part) {
+    if (part == null) {
+      throw new IllegalStateException("A valid version has all three parts");
+    }
+    return part;
   }
 
   public boolean isBefore(ResourceVersion o) {
@@ -109,19 +119,22 @@ public class ResourceVersion implements Comparable<ResourceVersion> {
   }
 
   public ResourceVersion nextPatchVersion() {
-    if (!this.isValid()) {
+    Integer major = this.major;
+    Integer minor = this.minor;
+    Integer patch = this.patch;
+    if (!this.isValid() || major == null || minor == null || patch == null) {
       return ResourceVersion.ZERO_ZERO_ONE;
     }
 
     // Each part of a version is an int, so the largest patch number has no successor. Adding one would
     // wrap to a negative number and hand back a version no reader accepts.
-    if (this.patch == Integer.MAX_VALUE) {
+    if (patch == Integer.MAX_VALUE) {
       throw new IllegalStateException("Version " + this.value + " has no next patch version: its patch number"
           + " is the largest a version may hold");
     }
-    int nextPatch = this.patch + 1;
+    int nextPatch = patch + 1;
     return ResourceVersion.forValueWithValidation(
-        this.major + "." + this.minor + "." + nextPatch
+        major + "." + minor + "." + nextPatch
     );
   }
 }

@@ -21,6 +21,9 @@
     <cedar.coverage.line.minimum>0.24</cedar.coverage.line.minimum>
     <!-- Branch coverage measured on 2026-10-26: 57.1%. The build fails below this floor. -->
     <cedar.coverage.branch.minimum>0.55</cedar.coverage.branch.minimum>
+    <!-- The opt-in -Pnullaway profile checks every package of the library, with JSpecify @Nullable
+         marking every value that may be absent. -->
+    <nullaway.annotated.packages>org.metadatacenter.constant,org.metadatacenter.http,org.metadatacenter.model</nullaway.annotated.packages>
   </properties>
 
   <scm>
@@ -30,6 +33,11 @@
   </scm>
 
   <dependencies>
+    <dependency>
+      <groupId>org.jspecify</groupId>
+      <artifactId>jspecify</artifactId>
+    </dependency>
+
     <dependency>
       <groupId>com.fasterxml.jackson.core</groupId>
       <artifactId>jackson-core</artifactId>
