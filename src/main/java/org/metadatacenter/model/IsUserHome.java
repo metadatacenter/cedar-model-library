@@ -19,11 +19,6 @@ public enum IsUserHome {
 
   @JsonCreator
   public static IsUserHome forValue(boolean value) {
-    for (IsUserHome t : values()) {
-      if (t.getValue() == value) {
-        return t;
-      }
-    }
-    return null;
+    return value ? TRUE : FALSE;
   }
 }

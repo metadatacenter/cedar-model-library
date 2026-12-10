@@ -1,5 +1,7 @@
 package org.metadatacenter.http;
 
+import org.jspecify.annotations.Nullable;
+
 public enum CedarResponseStatus {
   OK(200, "OK"),
   CREATED(201, "Created"),
@@ -36,7 +38,7 @@ public enum CedarResponseStatus {
     return code;
   }
 
-  public static CedarResponseStatus fromStatusCode(int code) {
+  public static @Nullable CedarResponseStatus fromStatusCode(int code) {
     for (CedarResponseStatus s : values()) {
       if (s.getStatusCode() == code) {
         return s;
