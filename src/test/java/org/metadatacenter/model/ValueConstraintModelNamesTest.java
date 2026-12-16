@@ -17,6 +17,16 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class ValueConstraintModelNamesTest {
 
   @Test
+  void durationAndTemporalFieldsUseProjectedKeys() {
+    assertTrue(ModelNodeNames.INPUT_TYPES.contains("duration"));
+    assertEquals("xsd:duration", ModelNodeNames.XSD_DURATION);
+    assertTrue(ModelNodeNames.VALUE_CONSTRAINTS_KEYWORDS.containsAll(Set.of("durationType", "temporalGranularity",
+        "timezoneEnabled", "coarsestGranularity", "finestGranularity")));
+    assertFalse(ModelNodeNames.VALUE_CONSTRAINTS_KEYWORDS.contains("granularity"));
+    assertFalse(ModelNodeNames.VALUE_CONSTRAINT_DEFINITION_KEYWORDS.contains("durationType"));
+  }
+
+  @Test
   void theOrdinaryModelVersionIsUnchanged() {
     assertEquals("1.6.0", ModelNodeNames.MODEL_VERSION);
   }
@@ -103,7 +113,7 @@ class ValueConstraintModelNamesTest {
   @Test
   void aDefinitionsRuleKeysAreTheFlatYamlRuleKeys() {
     assertEquals(Set.of("datatype", "minLength", "maxLength", "regex", "minValue", "maxValue", "decimalPlaces",
-        "unit", "values"), ModelNodeNames.VALUE_CONSTRAINT_DEFINITION_KEYWORDS);
+        "unit", "values", "granularity", "timezoneEnabled", "coarsestGranularity", "finestGranularity"), ModelNodeNames.VALUE_CONSTRAINT_DEFINITION_KEYWORDS);
     for (String key : Set.of("requiredValue", "recommendedValue", "multipleChoice", "defaultValue",
         "selectedByDefault", "numberType", "unitOfMeasure", "decimalPlace", "exclude", "actions")) {
       assertFalse(ModelNodeNames.VALUE_CONSTRAINT_DEFINITION_KEYWORDS.contains(key), key);
