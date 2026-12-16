@@ -18,6 +18,10 @@ public class ModelNodeNames
 
   public static final String MODEL_VERSION = "1.6.0";
 
+  // The model version of a standalone value constraint, of a field that binds one, and of every element
+  // and template that encloses such a field. Every other artifact keeps MODEL_VERSION.
+  public static final String VALUE_CONSTRAINT_MODEL_VERSION = "1.7.0";
+
   /*
    * JSON-LD Keywords
    */
@@ -122,6 +126,27 @@ public class ModelNodeNames
 
   public static final Set<String> FIELD_SCHEMA_ARTIFACT_KEYWORDS = Stream.concat(SCHEMA_ARTIFACT_KEYWORDS.stream(),
     Stream.of(VALUE_CONSTRAINTS)).collect(Collectors.toUnmodifiableSet());
+
+  // A field that binds a standalone value constraint records the exact revision it uses here, beside its
+  // ordinary _valueConstraints, which carry the effective rules. The reference holds exactly an "id" and a
+  // scalar "version". It occurs only at VALUE_CONSTRAINT_MODEL_VERSION, so it is deliberately not one of
+  // FIELD_SCHEMA_ARTIFACT_KEYWORDS: a reader of the current model must not accept it as ordinary.
+  public static final String VALUE_CONSTRAINT_REF = "_valueConstraintRef";
+  public static final String VALUE_CONSTRAINT_REF_ID = "id";
+  public static final String VALUE_CONSTRAINT_REF_VERSION = "version";
+
+  public static final Set<String> VALUE_CONSTRAINT_REF_KEYWORDS = Stream.of(VALUE_CONSTRAINT_REF_ID,
+    VALUE_CONSTRAINT_REF_VERSION).collect(Collectors.toUnmodifiableSet());
+
+  public static final Set<String> BOUND_FIELD_SCHEMA_ARTIFACT_KEYWORDS = Stream.concat(
+    FIELD_SCHEMA_ARTIFACT_KEYWORDS.stream(), Stream.of(VALUE_CONSTRAINT_REF)).collect(Collectors.toUnmodifiableSet());
+
+  // CEDAR model keywords that can occur at the top level of a standalone value constraint. A value
+  // constraint has the schema-artifact envelope and lifecycle, and no JSON Schema keywords and no _ui.
+  public static final Set<String> VALUE_CONSTRAINT_SCHEMA_ARTIFACT_KEYWORDS = Stream.concat(
+      ARTIFACT_KEYWORDS.stream(),
+      Stream.of(SCHEMA_ORG_SCHEMA_VERSION, PAV_VERSION, PAV_PREVIOUS_VERSION, BIBO_STATUS, VALUE_CONSTRAINTS))
+    .collect(Collectors.toUnmodifiableSet());
 
   // CEDAR model keywords that can occur at the top level of template instance artifacts
   public static final String SCHEMA_IS_BASED_ON = "schema:isBasedOn";
@@ -285,6 +310,27 @@ public class ModelNodeNames
     VALUE_CONSTRAINTS_ACTION, VALUE_CONSTRAINTS_ACTION_MOVE, VALUE_CONSTRAINTS_ACTION_DELETE,
     VALUE_CONSTRAINTS_ACTION_TO).collect(Collectors.toUnmodifiableSet());
 
+  // Keys of a standalone value constraint's _valueConstraints. A definition uses the YAML rule keys, so
+  // its numeric keys differ from the field's: "unit" and "decimalPlaces" rather than "unitOfMeasure" and
+  // "decimalPlace", and "datatype" rather than "numberType". Coded rules are a "values" list of typed
+  // entries. These keys are not VALUE_CONSTRAINTS_KEYWORDS, which describe a field.
+  public static final String VALUE_CONSTRAINTS_DATATYPE = "datatype";
+  public static final String VALUE_CONSTRAINTS_UNIT = "unit";
+  public static final String VALUE_CONSTRAINTS_DECIMAL_PLACES = "decimalPlaces";
+  public static final String VALUE_CONSTRAINTS_VALUES = "values";
+  // Field-wide subtraction belongs to the composition increment. It stays unsupported, and is refused,
+  // until that increment is enabled. It is not the per-source VALUE_CONSTRAINTS_EXCLUSIONS.
+  public static final String VALUE_CONSTRAINTS_EXCLUDE = "exclude";
+
+  public static final String VALUE_CONSTRAINTS_DATATYPE_STRING = "xsd:string";
+  public static final String VALUE_CONSTRAINTS_DATATYPE_IRI = "iri";
+
+  // The flat rule keys a standalone definition may hold, for every supported datatype together.
+  public static final Set<String> VALUE_CONSTRAINT_DEFINITION_KEYWORDS = Stream.of(VALUE_CONSTRAINTS_DATATYPE,
+    VALUE_CONSTRAINTS_MIN_STRING_LENGTH, VALUE_CONSTRAINTS_MAX_STRING_LENGTH, VALUE_CONSTRAINTS_REGEX,
+    VALUE_CONSTRAINTS_MIN_NUMBER_VALUE, VALUE_CONSTRAINTS_MAX_NUMBER_VALUE, VALUE_CONSTRAINTS_DECIMAL_PLACES,
+    VALUE_CONSTRAINTS_UNIT, VALUE_CONSTRAINTS_VALUES).collect(Collectors.toUnmodifiableSet());
+
   public static final String SCHEMA = "schema";
   public static final String BIBO = "bibo";
   public static final String PAV = "pav";
@@ -350,6 +396,13 @@ public class ModelNodeNames
   public static final Set<String> SCHEMA_ARTIFACT_TYPE_IRIS = Stream.of(TEMPLATE_SCHEMA_ARTIFACT_TYPE_IRI,
       ELEMENT_SCHEMA_ARTIFACT_TYPE_IRI, FIELD_SCHEMA_ARTIFACT_TYPE_IRI, STATIC_FIELD_SCHEMA_ARTIFACT_TYPE_IRI)
     .collect(Collectors.toUnmodifiableSet());
+
+  // A standalone value constraint. It is deliberately not one of SCHEMA_ARTIFACT_TYPE_IRIS: those are the
+  // types a template or element can contain, and a field refers to a value constraint without containing it.
+  public static final String VALUE_CONSTRAINT_SCHEMA_ARTIFACT_TYPE_IRI =
+    "https://schema.metadatacenter.org/core/ValueConstraint";
+  public static final URI VALUE_CONSTRAINT_SCHEMA_ARTIFACT_TYPE_URI = URI.create(
+    VALUE_CONSTRAINT_SCHEMA_ARTIFACT_TYPE_IRI);
 
   public static final String ANNOTATIONS = "_annotations";
   public static final String DATACITE_DOI_URI = "https://datacite.com/doi";
