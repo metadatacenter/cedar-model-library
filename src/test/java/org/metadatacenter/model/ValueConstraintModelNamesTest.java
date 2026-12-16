@@ -17,6 +17,16 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class ValueConstraintModelNamesTest {
 
   @Test
+  void booleanTypeIsFieldLocal() {
+    assertEquals("boolean", ModelNodeNames.FIELD_INPUT_TYPE_BOOLEAN);
+    assertTrue(ModelNodeNames.INPUT_TYPES.contains("boolean"));
+    assertEquals("xsd:boolean", ModelNodeNames.XSD_BOOLEAN);
+    assertEquals("booleanType", ModelNodeNames.VALUE_CONSTRAINTS_BOOLEAN_TYPE);
+    assertTrue(ModelNodeNames.VALUE_CONSTRAINTS_KEYWORDS.contains("booleanType"));
+    assertFalse(ModelNodeNames.VALUE_CONSTRAINT_DEFINITION_KEYWORDS.contains("booleanType"));
+  }
+
+  @Test
   void durationAndTemporalFieldsUseProjectedKeys() {
     assertTrue(ModelNodeNames.INPUT_TYPES.contains("duration"));
     assertEquals("xsd:duration", ModelNodeNames.XSD_DURATION);

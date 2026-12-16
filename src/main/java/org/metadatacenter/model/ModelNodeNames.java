@@ -219,6 +219,7 @@ public class ModelNodeNames
   public static final String FIELD_INPUT_TYPE_CHECKBOX = "checkbox";
   public static final String FIELD_INPUT_TYPE_TEMPORAL = "temporal";
   public static final String FIELD_INPUT_TYPE_DURATION = "duration";
+  public static final String FIELD_INPUT_TYPE_BOOLEAN = "boolean";
   public static final String FIELD_INPUT_TYPE_EMAIL = "email";
   public static final String FIELD_INPUT_TYPE_LIST = "list";
   public static final String FIELD_INPUT_TYPE_NUMERIC = "numeric";
@@ -239,7 +240,7 @@ public class ModelNodeNames
   public static final String FIELD_INPUT_TYPE_ATTRIBUTE_VALUE = "attribute-value";
 
   public static final Set<String> INPUT_TYPES = Stream.of(FIELD_INPUT_TYPE_TEXTFIELD, FIELD_INPUT_TYPE_TEXTAREA,
-    FIELD_INPUT_TYPE_RADIO, FIELD_INPUT_TYPE_CHECKBOX, FIELD_INPUT_TYPE_TEMPORAL, FIELD_INPUT_TYPE_DURATION, FIELD_INPUT_TYPE_EMAIL,
+    FIELD_INPUT_TYPE_RADIO, FIELD_INPUT_TYPE_CHECKBOX, FIELD_INPUT_TYPE_TEMPORAL, FIELD_INPUT_TYPE_DURATION, FIELD_INPUT_TYPE_BOOLEAN, FIELD_INPUT_TYPE_EMAIL,
     FIELD_INPUT_TYPE_LIST, FIELD_INPUT_TYPE_NUMERIC, FIELD_INPUT_TYPE_PHONE_NUMBER, FIELD_INPUT_TYPE_PAGE_BREAK,
     FIELD_INPUT_TYPE_SECTION_BREAK, FIELD_INPUT_TYPE_RICH_TEXT, FIELD_INPUT_TYPE_IMAGE, FIELD_INPUT_TYPE_LINK,
     FIELD_INPUT_TYPE_EXT_ROR, FIELD_INPUT_TYPE_EXT_ORCID, FIELD_INPUT_TYPE_EXT_PFAS, FIELD_INPUT_TYPE_EXT_RRID,
@@ -296,6 +297,7 @@ public class ModelNodeNames
   public static final String VALUE_CONSTRAINTS_FINEST_GRANULARITY = "finestGranularity";
   public static final String VALUE_CONSTRAINTS_COARSEST_GRANULARITY = "coarsestGranularity";
   public static final String VALUE_CONSTRAINTS_DURATION_TYPE = "durationType";
+  public static final String VALUE_CONSTRAINTS_BOOLEAN_TYPE = "booleanType";
   public static final String VALUE_CONSTRAINTS_ACTIONS = "actions";
   public static final String VALUE_CONSTRAINTS_ACTION = "action";
   public static final String VALUE_CONSTRAINTS_ACTION_MOVE = "move";
@@ -316,7 +318,7 @@ public class ModelNodeNames
     VALUE_CONSTRAINTS_UNIT_OF_MEASURE, VALUE_CONSTRAINTS_TEMPORAL_TYPE,
     VALUE_CONSTRAINTS_TIMEZONE_ENABLED, VALUE_CONSTRAINTS_TEMPORAL_GRANULARITY,
     VALUE_CONSTRAINTS_FINEST_GRANULARITY, VALUE_CONSTRAINTS_COARSEST_GRANULARITY,
-    VALUE_CONSTRAINTS_DURATION_TYPE, VALUE_CONSTRAINTS_ACTIONS,
+    VALUE_CONSTRAINTS_DURATION_TYPE, VALUE_CONSTRAINTS_BOOLEAN_TYPE, VALUE_CONSTRAINTS_ACTIONS,
     VALUE_CONSTRAINTS_ACTION, VALUE_CONSTRAINTS_ACTION_MOVE, VALUE_CONSTRAINTS_ACTION_DELETE,
     VALUE_CONSTRAINTS_ACTION_TO).collect(Collectors.toUnmodifiableSet());
 
@@ -419,6 +421,7 @@ public class ModelNodeNames
   public static final String ANNOTATIONS = "_annotations";
   public static final String DATACITE_DOI_URI = "https://datacite.com/doi";
   public static final String XSD_DURATION = "xsd:duration";
+  public static final String XSD_BOOLEAN = "xsd:boolean";
   public static final String XSD_DATE = "xsd:date";
   public static final String XSD_TIME = "xsd:time";
   public static final String XSD_DATETIME = "xsd:dateTime";
