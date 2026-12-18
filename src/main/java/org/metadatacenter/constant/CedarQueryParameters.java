@@ -45,6 +45,7 @@ public final class CedarQueryParameters {
   public static final String QP_EXACT_MATCH = "exact_match";
   public static final String QP_SOURCE = "source";
   public static final String QP_SOURCES = "sources";
+  public static final String QP_SOURCE_SYSTEM = "source_system";
   public static final String QP_SOURCE_ACRONYM = "source_acronym";
   public static final String QP_COLLECTION = "collection";
   public static final String QP_VERSION_ID = "version_id";
