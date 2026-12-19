@@ -343,9 +343,28 @@ public class ModelNodeNames
   public static final String VALUE_CONSTRAINTS_UNIT = "unit";
   public static final String VALUE_CONSTRAINTS_DECIMAL_PLACES = "decimalPlaces";
   public static final String VALUE_CONSTRAINTS_VALUES = "values";
-  // Field-wide subtraction belongs to the composition increment. It stays unsupported, and is refused,
-  // until that increment is enabled. It is not the per-source VALUE_CONSTRAINTS_EXCLUSIONS.
+  // Operands subtracted from the union of a coded definition's values. A standalone definition states
+  // it beside "values". It replaces the per-source VALUE_CONSTRAINTS_EXCLUSIONS on a definition, which
+  // only an inline field's ontology and value-set entries keep.
   public static final String VALUE_CONSTRAINTS_EXCLUDE = "exclude";
+
+  // The operand types of a coded definition's "values" and "exclude". Four are atomic. An intersection
+  // lists at least two atomic operands under "of" and never nests another intersection. A reference
+  // names one exact published value-constraint revision by its "id" and "version". A bound field's
+  // snapshot keeps each reference and adds the referenced revision's rules under "resolved".
+  public static final String VALUE_CONSTRAINTS_OPERAND_ONTOLOGY = "ontology";
+  public static final String VALUE_CONSTRAINTS_OPERAND_CLASS = "class";
+  public static final String VALUE_CONSTRAINTS_OPERAND_BRANCH = "branch";
+  public static final String VALUE_CONSTRAINTS_OPERAND_REFERENCE = "reference";
+  public static final String VALUE_CONSTRAINTS_OPERAND_INTERSECTION = "intersection";
+  public static final String VALUE_CONSTRAINTS_OF = "of";
+  public static final String VALUE_CONSTRAINTS_RESOLVED = "resolved";
+  public static final Set<String> VALUE_CONSTRAINTS_ATOMIC_OPERAND_TYPES = Stream.of(
+    VALUE_CONSTRAINTS_OPERAND_ONTOLOGY, VALUE_CONSTRAINTS_OPERAND_CLASS, VALUE_CONSTRAINTS_OPERAND_BRANCH,
+    VALUE_CONSTRAINTS_OPERAND_REFERENCE).collect(Collectors.toUnmodifiableSet());
+  public static final Set<String> VALUE_CONSTRAINTS_OPERAND_TYPES = Stream.concat(
+    VALUE_CONSTRAINTS_ATOMIC_OPERAND_TYPES.stream(), Stream.of(VALUE_CONSTRAINTS_OPERAND_INTERSECTION))
+    .collect(Collectors.toUnmodifiableSet());
 
   public static final String VALUE_CONSTRAINTS_DATATYPE_STRING = "xsd:string";
   public static final String VALUE_CONSTRAINTS_DATATYPE_IRI = "iri";
@@ -356,7 +375,7 @@ public class ModelNodeNames
     VALUE_CONSTRAINTS_MIN_NUMBER_VALUE, VALUE_CONSTRAINTS_MAX_NUMBER_VALUE, VALUE_CONSTRAINTS_DECIMAL_PLACES,
     VALUE_CONSTRAINTS_GRANULARITY, VALUE_CONSTRAINTS_TIMEZONE_ENABLED,
     VALUE_CONSTRAINTS_COARSEST_GRANULARITY, VALUE_CONSTRAINTS_FINEST_GRANULARITY,
-    VALUE_CONSTRAINTS_UNIT, VALUE_CONSTRAINTS_VALUES, VALUE_CONSTRAINTS_INCLUDE_INACTIVE)
+    VALUE_CONSTRAINTS_UNIT, VALUE_CONSTRAINTS_VALUES, VALUE_CONSTRAINTS_EXCLUDE, VALUE_CONSTRAINTS_INCLUDE_INACTIVE)
     .collect(Collectors.toUnmodifiableSet());
 
   public static final String SCHEMA = "schema";

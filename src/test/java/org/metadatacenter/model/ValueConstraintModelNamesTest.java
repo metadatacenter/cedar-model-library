@@ -137,16 +137,16 @@ class ValueConstraintModelNamesTest {
   }
 
   /**
-   * A definition's rules use the YAML keys. Field-local settings such as requiredness, multiple choice
-   * and a default belong to a field, and composition stays outside the flat grammar.
+   * A definition's rules use the YAML keys, including a coded definition's top-level exclusion.
+   * Field-local settings such as requiredness, multiple choice and a default belong to a field.
    */
   @Test
-  void aDefinitionsRuleKeysAreTheFlatYamlRuleKeys() {
+  void aDefinitionsRuleKeysAreTheYamlRuleKeys() {
     assertEquals(Set.of("datatype", "minLength", "maxLength", "regex", "minValue", "maxValue", "decimalPlaces",
-        "unit", "values", "granularity", "timezoneEnabled", "coarsestGranularity", "finestGranularity",
+        "unit", "values", "exclude", "granularity", "timezoneEnabled", "coarsestGranularity", "finestGranularity",
         "includeInactive"), ModelNodeNames.VALUE_CONSTRAINT_DEFINITION_KEYWORDS);
     for (String key : Set.of("requiredValue", "recommendedValue", "multipleChoice", "defaultValue",
-        "selectedByDefault", "numberType", "unitOfMeasure", "decimalPlace", "exclude", "actions")) {
+        "selectedByDefault", "numberType", "unitOfMeasure", "decimalPlace", "exclusions", "actions")) {
       assertFalse(ModelNodeNames.VALUE_CONSTRAINT_DEFINITION_KEYWORDS.contains(key), key);
     }
     assertEquals("exclude", ModelNodeNames.VALUE_CONSTRAINTS_EXCLUDE);
@@ -154,5 +154,31 @@ class ValueConstraintModelNamesTest {
         "the legacy per-source list keeps its own name");
     assertEquals("xsd:string", ModelNodeNames.VALUE_CONSTRAINTS_DATATYPE_STRING);
     assertEquals("iri", ModelNodeNames.VALUE_CONSTRAINTS_DATATYPE_IRI);
+  }
+
+  /**
+   * A coded definition's operands are four atomic kinds and a one-level intersection of them. A bound
+   * field's snapshot keeps each reference and adds the referenced rules under "resolved".
+   */
+  @Test
+  void compositionOperandsUseStableNames() {
+    assertEquals("values", ModelNodeNames.VALUE_CONSTRAINTS_VALUES);
+    assertEquals("exclude", ModelNodeNames.VALUE_CONSTRAINTS_EXCLUDE);
+    assertEquals("of", ModelNodeNames.VALUE_CONSTRAINTS_OF);
+    assertEquals("resolved", ModelNodeNames.VALUE_CONSTRAINTS_RESOLVED);
+    assertEquals("reference", ModelNodeNames.VALUE_CONSTRAINTS_OPERAND_REFERENCE);
+    assertEquals("intersection", ModelNodeNames.VALUE_CONSTRAINTS_OPERAND_INTERSECTION);
+    assertEquals(Set.of("ontology", "class", "branch", "reference"),
+        ModelNodeNames.VALUE_CONSTRAINTS_ATOMIC_OPERAND_TYPES);
+    assertEquals(Set.of("ontology", "class", "branch", "reference", "intersection"),
+        ModelNodeNames.VALUE_CONSTRAINTS_OPERAND_TYPES);
+    assertFalse(ModelNodeNames.VALUE_CONSTRAINTS_ATOMIC_OPERAND_TYPES.contains("intersection"),
+        "an intersection never nests inside another");
+    assertFalse(ModelNodeNames.VALUE_CONSTRAINTS_OPERAND_TYPES.contains("valueSet"),
+        "a definition has no value-set operand");
+    for (String key : Set.of("of", "resolved", "reference", "intersection")) {
+      assertFalse(ModelNodeNames.VALUE_CONSTRAINT_DEFINITION_KEYWORDS.contains(key), key);
+      assertFalse(ModelNodeNames.VALUE_CONSTRAINTS_KEYWORDS.contains(key), key);
+    }
   }
 }
