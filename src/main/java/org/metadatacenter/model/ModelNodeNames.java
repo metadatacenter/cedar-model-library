@@ -303,6 +303,18 @@ public class ModelNodeNames
   public static final String VALUE_CONSTRAINTS_ACTION_MOVE = "move";
   public static final String VALUE_CONSTRAINTS_ACTION_DELETE = "delete";
   public static final String VALUE_CONSTRAINTS_ACTION_TO = "to";
+  // Hierarchy semantics of a branch entry. An absent operator means "is-a": the base term and every
+  // term below it. "descendant-of" excludes the base term, and "descendant-leaf" admits only leaves
+  // below it. Absent means the default, so a document that predates the operator reads unchanged.
+  public static final String VALUE_CONSTRAINTS_OPERATOR = "operator";
+  public static final String VALUE_CONSTRAINTS_OPERATOR_IS_A = "is-a";
+  public static final String VALUE_CONSTRAINTS_OPERATOR_DESCENDANT_OF = "descendant-of";
+  public static final String VALUE_CONSTRAINTS_OPERATOR_DESCENDANT_LEAF = "descendant-leaf";
+  public static final Set<String> VALUE_CONSTRAINTS_OPERATORS = Stream.of(VALUE_CONSTRAINTS_OPERATOR_IS_A,
+    VALUE_CONSTRAINTS_OPERATOR_DESCENDANT_OF, VALUE_CONSTRAINTS_OPERATOR_DESCENDANT_LEAF)
+    .collect(Collectors.toUnmodifiableSet());
+  // Whether a coded constraint admits inactive (retired or deprecated) terms. Absent means false.
+  public static final String VALUE_CONSTRAINTS_INCLUDE_INACTIVE = "includeInactive";
 
   public static final Set<String> VALUE_CONSTRAINTS_KEYWORDS = Stream.of(VALUE_CONSTRAINTS_ONTOLOGIES,
     VALUE_CONSTRAINTS_VALUE_SETS, VALUE_CONSTRAINTS_CLASSES, VALUE_CONSTRAINTS_BRANCHES, VALUE_CONSTRAINTS_LITERALS,
@@ -320,7 +332,8 @@ public class ModelNodeNames
     VALUE_CONSTRAINTS_FINEST_GRANULARITY, VALUE_CONSTRAINTS_COARSEST_GRANULARITY,
     VALUE_CONSTRAINTS_DURATION_TYPE, VALUE_CONSTRAINTS_BOOLEAN_TYPE, VALUE_CONSTRAINTS_ACTIONS,
     VALUE_CONSTRAINTS_ACTION, VALUE_CONSTRAINTS_ACTION_MOVE, VALUE_CONSTRAINTS_ACTION_DELETE,
-    VALUE_CONSTRAINTS_ACTION_TO).collect(Collectors.toUnmodifiableSet());
+    VALUE_CONSTRAINTS_ACTION_TO, VALUE_CONSTRAINTS_OPERATOR, VALUE_CONSTRAINTS_INCLUDE_INACTIVE)
+    .collect(Collectors.toUnmodifiableSet());
 
   // Keys of a standalone value constraint's _valueConstraints. A definition uses the YAML rule keys, so
   // its numeric keys differ from the field's: "unit" and "decimalPlaces" rather than "unitOfMeasure" and
@@ -343,7 +356,8 @@ public class ModelNodeNames
     VALUE_CONSTRAINTS_MIN_NUMBER_VALUE, VALUE_CONSTRAINTS_MAX_NUMBER_VALUE, VALUE_CONSTRAINTS_DECIMAL_PLACES,
     VALUE_CONSTRAINTS_GRANULARITY, VALUE_CONSTRAINTS_TIMEZONE_ENABLED,
     VALUE_CONSTRAINTS_COARSEST_GRANULARITY, VALUE_CONSTRAINTS_FINEST_GRANULARITY,
-    VALUE_CONSTRAINTS_UNIT, VALUE_CONSTRAINTS_VALUES).collect(Collectors.toUnmodifiableSet());
+    VALUE_CONSTRAINTS_UNIT, VALUE_CONSTRAINTS_VALUES, VALUE_CONSTRAINTS_INCLUDE_INACTIVE)
+    .collect(Collectors.toUnmodifiableSet());
 
   public static final String SCHEMA = "schema";
   public static final String BIBO = "bibo";

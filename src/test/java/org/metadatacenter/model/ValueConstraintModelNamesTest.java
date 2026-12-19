@@ -36,6 +36,26 @@ class ValueConstraintModelNamesTest {
     assertFalse(ModelNodeNames.VALUE_CONSTRAINT_DEFINITION_KEYWORDS.contains("durationType"));
   }
 
+  /**
+   * A branch entry's hierarchy operator and a coded constraint's inactive-term flag are optional on both
+   * an inline field and a standalone definition. The operator's tokens are the only accepted values.
+   */
+  @Test
+  void hierarchyOperatorAndInactiveFlagUseStableNames() {
+    assertEquals("operator", ModelNodeNames.VALUE_CONSTRAINTS_OPERATOR);
+    assertEquals("includeInactive", ModelNodeNames.VALUE_CONSTRAINTS_INCLUDE_INACTIVE);
+    assertEquals("is-a", ModelNodeNames.VALUE_CONSTRAINTS_OPERATOR_IS_A);
+    assertEquals("descendant-of", ModelNodeNames.VALUE_CONSTRAINTS_OPERATOR_DESCENDANT_OF);
+    assertEquals("descendant-leaf", ModelNodeNames.VALUE_CONSTRAINTS_OPERATOR_DESCENDANT_LEAF);
+    assertEquals(Set.of("is-a", "descendant-of", "descendant-leaf"), ModelNodeNames.VALUE_CONSTRAINTS_OPERATORS);
+    for (String rejected : Set.of("child-of", "descendent-of", "descendent-leaf"))
+      assertFalse(ModelNodeNames.VALUE_CONSTRAINTS_OPERATORS.contains(rejected), rejected);
+    assertTrue(ModelNodeNames.VALUE_CONSTRAINTS_KEYWORDS.containsAll(Set.of("operator", "includeInactive")));
+    assertTrue(ModelNodeNames.VALUE_CONSTRAINT_DEFINITION_KEYWORDS.contains("includeInactive"));
+    assertFalse(ModelNodeNames.VALUE_CONSTRAINT_DEFINITION_KEYWORDS.contains("operator"),
+        "an operator belongs to a branch entry, not to the rules");
+  }
+
   @Test
   void theOrdinaryModelVersionIsUnchanged() {
     assertEquals("1.6.0", ModelNodeNames.MODEL_VERSION);
@@ -123,7 +143,8 @@ class ValueConstraintModelNamesTest {
   @Test
   void aDefinitionsRuleKeysAreTheFlatYamlRuleKeys() {
     assertEquals(Set.of("datatype", "minLength", "maxLength", "regex", "minValue", "maxValue", "decimalPlaces",
-        "unit", "values", "granularity", "timezoneEnabled", "coarsestGranularity", "finestGranularity"), ModelNodeNames.VALUE_CONSTRAINT_DEFINITION_KEYWORDS);
+        "unit", "values", "granularity", "timezoneEnabled", "coarsestGranularity", "finestGranularity",
+        "includeInactive"), ModelNodeNames.VALUE_CONSTRAINT_DEFINITION_KEYWORDS);
     for (String key : Set.of("requiredValue", "recommendedValue", "multipleChoice", "defaultValue",
         "selectedByDefault", "numberType", "unitOfMeasure", "decimalPlace", "exclude", "actions")) {
       assertFalse(ModelNodeNames.VALUE_CONSTRAINT_DEFINITION_KEYWORDS.contains(key), key);
