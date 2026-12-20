@@ -18,6 +18,10 @@ public class ModelNodeNames
 
   public static final String MODEL_VERSION = "1.6.0";
 
+  // The model version of a standalone value constraint, of a field that binds one, and of every element
+  // and template that encloses such a field. Every other artifact keeps MODEL_VERSION.
+  public static final String VALUE_CONSTRAINT_MODEL_VERSION = "1.7.0";
+
   /*
    * JSON-LD Keywords
    */
@@ -123,6 +127,27 @@ public class ModelNodeNames
   public static final Set<String> FIELD_SCHEMA_ARTIFACT_KEYWORDS = Stream.concat(SCHEMA_ARTIFACT_KEYWORDS.stream(),
     Stream.of(VALUE_CONSTRAINTS)).collect(Collectors.toUnmodifiableSet());
 
+  // A field that binds a standalone value constraint records the exact revision it uses here, beside its
+  // ordinary _valueConstraints, which carry the effective rules. The reference holds exactly an "id" and a
+  // scalar "version". It occurs only at VALUE_CONSTRAINT_MODEL_VERSION, so it is deliberately not one of
+  // FIELD_SCHEMA_ARTIFACT_KEYWORDS: a reader of the current model must not accept it as ordinary.
+  public static final String VALUE_CONSTRAINT_REF = "_valueConstraintRef";
+  public static final String VALUE_CONSTRAINT_REF_ID = "id";
+  public static final String VALUE_CONSTRAINT_REF_VERSION = "version";
+
+  public static final Set<String> VALUE_CONSTRAINT_REF_KEYWORDS = Stream.of(VALUE_CONSTRAINT_REF_ID,
+    VALUE_CONSTRAINT_REF_VERSION).collect(Collectors.toUnmodifiableSet());
+
+  public static final Set<String> BOUND_FIELD_SCHEMA_ARTIFACT_KEYWORDS = Stream.concat(
+    FIELD_SCHEMA_ARTIFACT_KEYWORDS.stream(), Stream.of(VALUE_CONSTRAINT_REF)).collect(Collectors.toUnmodifiableSet());
+
+  // CEDAR model keywords that can occur at the top level of a standalone value constraint. A value
+  // constraint has the schema-artifact envelope and lifecycle, and no JSON Schema keywords and no _ui.
+  public static final Set<String> VALUE_CONSTRAINT_SCHEMA_ARTIFACT_KEYWORDS = Stream.concat(
+      ARTIFACT_KEYWORDS.stream(),
+      Stream.of(SCHEMA_ORG_SCHEMA_VERSION, PAV_VERSION, PAV_PREVIOUS_VERSION, BIBO_STATUS, VALUE_CONSTRAINTS))
+    .collect(Collectors.toUnmodifiableSet());
+
   // CEDAR model keywords that can occur at the top level of template instance artifacts
   public static final String SCHEMA_IS_BASED_ON = "schema:isBasedOn";
 
@@ -193,6 +218,8 @@ public class ModelNodeNames
   public static final String FIELD_INPUT_TYPE_RADIO = "radio";
   public static final String FIELD_INPUT_TYPE_CHECKBOX = "checkbox";
   public static final String FIELD_INPUT_TYPE_TEMPORAL = "temporal";
+  public static final String FIELD_INPUT_TYPE_DURATION = "duration";
+  public static final String FIELD_INPUT_TYPE_BOOLEAN = "boolean";
   public static final String FIELD_INPUT_TYPE_EMAIL = "email";
   public static final String FIELD_INPUT_TYPE_LIST = "list";
   public static final String FIELD_INPUT_TYPE_NUMERIC = "numeric";
@@ -213,7 +240,7 @@ public class ModelNodeNames
   public static final String FIELD_INPUT_TYPE_ATTRIBUTE_VALUE = "attribute-value";
 
   public static final Set<String> INPUT_TYPES = Stream.of(FIELD_INPUT_TYPE_TEXTFIELD, FIELD_INPUT_TYPE_TEXTAREA,
-    FIELD_INPUT_TYPE_RADIO, FIELD_INPUT_TYPE_CHECKBOX, FIELD_INPUT_TYPE_TEMPORAL, FIELD_INPUT_TYPE_EMAIL,
+    FIELD_INPUT_TYPE_RADIO, FIELD_INPUT_TYPE_CHECKBOX, FIELD_INPUT_TYPE_TEMPORAL, FIELD_INPUT_TYPE_DURATION, FIELD_INPUT_TYPE_BOOLEAN, FIELD_INPUT_TYPE_EMAIL,
     FIELD_INPUT_TYPE_LIST, FIELD_INPUT_TYPE_NUMERIC, FIELD_INPUT_TYPE_PHONE_NUMBER, FIELD_INPUT_TYPE_PAGE_BREAK,
     FIELD_INPUT_TYPE_SECTION_BREAK, FIELD_INPUT_TYPE_RICH_TEXT, FIELD_INPUT_TYPE_IMAGE, FIELD_INPUT_TYPE_LINK,
     FIELD_INPUT_TYPE_EXT_ROR, FIELD_INPUT_TYPE_EXT_ORCID, FIELD_INPUT_TYPE_EXT_PFAS, FIELD_INPUT_TYPE_EXT_RRID,
@@ -264,11 +291,30 @@ public class ModelNodeNames
   public static final String VALUE_CONSTRAINTS_NUMBER_TYPE = "numberType";
   public static final String VALUE_CONSTRAINTS_UNIT_OF_MEASURE = "unitOfMeasure";
   public static final String VALUE_CONSTRAINTS_TEMPORAL_TYPE = "temporalType";
+  public static final String VALUE_CONSTRAINTS_TIMEZONE_ENABLED = "timezoneEnabled";
+  public static final String VALUE_CONSTRAINTS_TEMPORAL_GRANULARITY = "temporalGranularity";
+  public static final String VALUE_CONSTRAINTS_GRANULARITY = "granularity";
+  public static final String VALUE_CONSTRAINTS_FINEST_GRANULARITY = "finestGranularity";
+  public static final String VALUE_CONSTRAINTS_COARSEST_GRANULARITY = "coarsestGranularity";
+  public static final String VALUE_CONSTRAINTS_DURATION_TYPE = "durationType";
+  public static final String VALUE_CONSTRAINTS_BOOLEAN_TYPE = "booleanType";
   public static final String VALUE_CONSTRAINTS_ACTIONS = "actions";
   public static final String VALUE_CONSTRAINTS_ACTION = "action";
   public static final String VALUE_CONSTRAINTS_ACTION_MOVE = "move";
   public static final String VALUE_CONSTRAINTS_ACTION_DELETE = "delete";
   public static final String VALUE_CONSTRAINTS_ACTION_TO = "to";
+  // Hierarchy semantics of a branch entry. An absent operator means "is-a": the base term and every
+  // term below it. "descendant-of" excludes the base term, and "descendant-leaf" admits only leaves
+  // below it. Absent means the default, so a document that predates the operator reads unchanged.
+  public static final String VALUE_CONSTRAINTS_OPERATOR = "operator";
+  public static final String VALUE_CONSTRAINTS_OPERATOR_IS_A = "is-a";
+  public static final String VALUE_CONSTRAINTS_OPERATOR_DESCENDANT_OF = "descendant-of";
+  public static final String VALUE_CONSTRAINTS_OPERATOR_DESCENDANT_LEAF = "descendant-leaf";
+  public static final Set<String> VALUE_CONSTRAINTS_OPERATORS = Stream.of(VALUE_CONSTRAINTS_OPERATOR_IS_A,
+    VALUE_CONSTRAINTS_OPERATOR_DESCENDANT_OF, VALUE_CONSTRAINTS_OPERATOR_DESCENDANT_LEAF)
+    .collect(Collectors.toUnmodifiableSet());
+  // Whether a coded constraint admits inactive (retired or deprecated) terms. Absent means false.
+  public static final String VALUE_CONSTRAINTS_INCLUDE_INACTIVE = "includeInactive";
 
   public static final Set<String> VALUE_CONSTRAINTS_KEYWORDS = Stream.of(VALUE_CONSTRAINTS_ONTOLOGIES,
     VALUE_CONSTRAINTS_VALUE_SETS, VALUE_CONSTRAINTS_CLASSES, VALUE_CONSTRAINTS_BRANCHES, VALUE_CONSTRAINTS_LITERALS,
@@ -281,9 +327,56 @@ public class ModelNodeNames
     VALUE_CONSTRAINTS_REQUIRED_VALUE, VALUE_CONSTRAINTS_RECOMMENDED_VALUE, VALUE_CONSTRAINTS_SELECTED_BY_DEFAULT,
     VALUE_CONSTRAINTS_MIN_STRING_LENGTH, VALUE_CONSTRAINTS_MAX_STRING_LENGTH, VALUE_CONSTRAINTS_MIN_NUMBER_VALUE,
     VALUE_CONSTRAINTS_MAX_NUMBER_VALUE, VALUE_CONSTRAINTS_DECIMAL_PLACE, VALUE_CONSTRAINTS_NUMBER_TYPE,
-    VALUE_CONSTRAINTS_UNIT_OF_MEASURE, VALUE_CONSTRAINTS_TEMPORAL_TYPE, VALUE_CONSTRAINTS_ACTIONS,
+    VALUE_CONSTRAINTS_UNIT_OF_MEASURE, VALUE_CONSTRAINTS_TEMPORAL_TYPE,
+    VALUE_CONSTRAINTS_TIMEZONE_ENABLED, VALUE_CONSTRAINTS_TEMPORAL_GRANULARITY,
+    VALUE_CONSTRAINTS_FINEST_GRANULARITY, VALUE_CONSTRAINTS_COARSEST_GRANULARITY,
+    VALUE_CONSTRAINTS_DURATION_TYPE, VALUE_CONSTRAINTS_BOOLEAN_TYPE, VALUE_CONSTRAINTS_ACTIONS,
     VALUE_CONSTRAINTS_ACTION, VALUE_CONSTRAINTS_ACTION_MOVE, VALUE_CONSTRAINTS_ACTION_DELETE,
-    VALUE_CONSTRAINTS_ACTION_TO).collect(Collectors.toUnmodifiableSet());
+    VALUE_CONSTRAINTS_ACTION_TO, VALUE_CONSTRAINTS_OPERATOR, VALUE_CONSTRAINTS_INCLUDE_INACTIVE)
+    .collect(Collectors.toUnmodifiableSet());
+
+  // Keys of a standalone value constraint's _valueConstraints. A definition uses the YAML rule keys, so
+  // its numeric keys differ from the field's: "unit" and "decimalPlaces" rather than "unitOfMeasure" and
+  // "decimalPlace", and "datatype" rather than "numberType". Coded rules are a "values" list of typed
+  // entries. These keys are not VALUE_CONSTRAINTS_KEYWORDS, which describe a field.
+  public static final String VALUE_CONSTRAINTS_DATATYPE = "datatype";
+  public static final String VALUE_CONSTRAINTS_UNIT = "unit";
+  public static final String VALUE_CONSTRAINTS_DECIMAL_PLACES = "decimalPlaces";
+  public static final String VALUE_CONSTRAINTS_VALUES = "values";
+  // Operands subtracted from the union of a coded definition's values. A standalone definition states
+  // it beside "values". It replaces the per-source VALUE_CONSTRAINTS_EXCLUSIONS on a definition, which
+  // only an inline field's ontology and value-set entries keep.
+  public static final String VALUE_CONSTRAINTS_EXCLUDE = "exclude";
+
+  // The operand types of a coded definition's "values" and "exclude". Four are atomic. An intersection
+  // lists at least two atomic operands under "of" and never nests another intersection. A reference
+  // names one exact published value-constraint revision by its "id" and "version". A bound field's
+  // snapshot keeps each reference and adds the referenced revision's rules under "resolved".
+  public static final String VALUE_CONSTRAINTS_OPERAND_ONTOLOGY = "ontology";
+  public static final String VALUE_CONSTRAINTS_OPERAND_CLASS = "class";
+  public static final String VALUE_CONSTRAINTS_OPERAND_BRANCH = "branch";
+  public static final String VALUE_CONSTRAINTS_OPERAND_REFERENCE = "reference";
+  public static final String VALUE_CONSTRAINTS_OPERAND_INTERSECTION = "intersection";
+  public static final String VALUE_CONSTRAINTS_OF = "of";
+  public static final String VALUE_CONSTRAINTS_RESOLVED = "resolved";
+  public static final Set<String> VALUE_CONSTRAINTS_ATOMIC_OPERAND_TYPES = Stream.of(
+    VALUE_CONSTRAINTS_OPERAND_ONTOLOGY, VALUE_CONSTRAINTS_OPERAND_CLASS, VALUE_CONSTRAINTS_OPERAND_BRANCH,
+    VALUE_CONSTRAINTS_OPERAND_REFERENCE).collect(Collectors.toUnmodifiableSet());
+  public static final Set<String> VALUE_CONSTRAINTS_OPERAND_TYPES = Stream.concat(
+    VALUE_CONSTRAINTS_ATOMIC_OPERAND_TYPES.stream(), Stream.of(VALUE_CONSTRAINTS_OPERAND_INTERSECTION))
+    .collect(Collectors.toUnmodifiableSet());
+
+  public static final String VALUE_CONSTRAINTS_DATATYPE_STRING = "xsd:string";
+  public static final String VALUE_CONSTRAINTS_DATATYPE_IRI = "iri";
+
+  // The flat rule keys a standalone definition may hold, for every supported datatype together.
+  public static final Set<String> VALUE_CONSTRAINT_DEFINITION_KEYWORDS = Stream.of(VALUE_CONSTRAINTS_DATATYPE,
+    VALUE_CONSTRAINTS_MIN_STRING_LENGTH, VALUE_CONSTRAINTS_MAX_STRING_LENGTH, VALUE_CONSTRAINTS_REGEX,
+    VALUE_CONSTRAINTS_MIN_NUMBER_VALUE, VALUE_CONSTRAINTS_MAX_NUMBER_VALUE, VALUE_CONSTRAINTS_DECIMAL_PLACES,
+    VALUE_CONSTRAINTS_GRANULARITY, VALUE_CONSTRAINTS_TIMEZONE_ENABLED,
+    VALUE_CONSTRAINTS_COARSEST_GRANULARITY, VALUE_CONSTRAINTS_FINEST_GRANULARITY,
+    VALUE_CONSTRAINTS_UNIT, VALUE_CONSTRAINTS_VALUES, VALUE_CONSTRAINTS_EXCLUDE, VALUE_CONSTRAINTS_INCLUDE_INACTIVE)
+    .collect(Collectors.toUnmodifiableSet());
 
   public static final String SCHEMA = "schema";
   public static final String BIBO = "bibo";
@@ -351,8 +444,17 @@ public class ModelNodeNames
       ELEMENT_SCHEMA_ARTIFACT_TYPE_IRI, FIELD_SCHEMA_ARTIFACT_TYPE_IRI, STATIC_FIELD_SCHEMA_ARTIFACT_TYPE_IRI)
     .collect(Collectors.toUnmodifiableSet());
 
+  // A standalone value constraint. It is deliberately not one of SCHEMA_ARTIFACT_TYPE_IRIS: those are the
+  // types a template or element can contain, and a field refers to a value constraint without containing it.
+  public static final String VALUE_CONSTRAINT_SCHEMA_ARTIFACT_TYPE_IRI =
+    "https://schema.metadatacenter.org/core/ValueConstraint";
+  public static final URI VALUE_CONSTRAINT_SCHEMA_ARTIFACT_TYPE_URI = URI.create(
+    VALUE_CONSTRAINT_SCHEMA_ARTIFACT_TYPE_IRI);
+
   public static final String ANNOTATIONS = "_annotations";
   public static final String DATACITE_DOI_URI = "https://datacite.com/doi";
+  public static final String XSD_DURATION = "xsd:duration";
+  public static final String XSD_BOOLEAN = "xsd:boolean";
   public static final String XSD_DATE = "xsd:date";
   public static final String XSD_TIME = "xsd:time";
   public static final String XSD_DATETIME = "xsd:dateTime";

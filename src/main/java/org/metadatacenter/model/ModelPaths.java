@@ -23,5 +23,10 @@ public class ModelPaths {
 
   public static final String AT_ID = "/" + ModelNodeNames.JSON_LD_ID;
 
+  public static final String VALUE_CONSTRAINT_REF = "/" + ModelNodeNames.VALUE_CONSTRAINT_REF;
+  public static final String VALUE_CONSTRAINT_REF_ID = VALUE_CONSTRAINT_REF + "/" + ModelNodeNames.VALUE_CONSTRAINT_REF_ID;
+  public static final String VALUE_CONSTRAINT_REF_VERSION =
+      VALUE_CONSTRAINT_REF + "/" + ModelNodeNames.VALUE_CONSTRAINT_REF_VERSION;
+
   public static final String ANNOTATION_DOI_ID = "/" + ModelNodeNames.ANNOTATIONS + "/" + ModelNodeNames.DATACITE_DOI_URI.replace("/", "~1") + "/" + ModelNodeNames.JSON_LD_ID;
 }
