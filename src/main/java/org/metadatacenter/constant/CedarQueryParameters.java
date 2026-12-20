@@ -52,6 +52,7 @@ public final class CedarQueryParameters {
   public static final String QP_TERM_IRI = "term_iri";
   public static final String QP_PROPERTY_IRI = "property_iri";
   public static final String QP_MAX_DEPTH = "max_depth";
+  public static final String QP_INCLUDE_CATALOG = "include_catalog";
   public static final String QP_INCLUDE_DETAILS = "include_details";
   public static final String QP_REQUIRE_DEFINITIONS = "require_definitions";
   // A filter on a field's time is <field>_after, inclusive, and <field>_before, exclusive, each an
