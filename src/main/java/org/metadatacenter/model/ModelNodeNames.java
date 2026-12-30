@@ -345,7 +345,7 @@ public class ModelNodeNames
   public static final String VALUE_CONSTRAINTS_VALUES = "values";
   // Operands subtracted from the union of a coded definition's values. A standalone definition states
   // it beside "values". It replaces the per-source VALUE_CONSTRAINTS_EXCLUSIONS on a definition, which
-  // only an inline field's ontology and value-set entries keep.
+  // only an inline field's ontology entries keep.
   public static final String VALUE_CONSTRAINTS_EXCLUDE = "exclude";
 
   // The operand types of a coded definition's "values" and "exclude". Four are atomic. An intersection
