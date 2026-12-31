@@ -59,11 +59,29 @@ public final class CedarQueryParameters {
   // ISO-8601 instant. A window over the data itself is from, inclusive, and to, exclusive.
   public static final String QP_MODIFIED_AFTER = "modified_after";
   public static final String QP_MODIFIED_BEFORE = "modified_before";
+  public static final String QP_CREATED_AFTER = "created_after";
+  public static final String QP_CREATED_BEFORE = "created_before";
   public static final String QP_FROM = "from";
   public static final String QP_TO = "to";
   // Bounds that are versions rather than times.
   public static final String QP_FROM_VERSION = "from_version";
   public static final String QP_TO_VERSION = "to_version";
+  // Search filters. Each is repeatable or comma-separated unless it names a single value.
+  // The fields a plain term in q is matched against: name, description, identifier.
+  public static final String QP_Q_FIELDS = "q_fields";
+  // Inclusive bounds on a schema artifact's version, given as M, M.m or M.m.p.
+  public static final String QP_MIN_VERSION = "min_version";
+  public static final String QP_MAX_VERSION = "max_version";
+  public static final String QP_OWNED_BY = "owned_by";
+  public static final String QP_CREATED_BY = "created_by";
+  // Whether several category_id values must all match, or any one of them: all or any.
+  public static final String QP_CATEGORY_MATCH = "category_match";
+  // The vocabulary acronym a value constraint or field cites, such as NCIT.
+  public static final String QP_TERM_SOURCE = "term_source";
+  // The shape of a value constraint's rule: enumerated, branch, ontology, value-set, reference, intersection.
+  public static final String QP_RULE_KIND = "rule_kind";
+  // Whether OpenView serves a resource, directly or through an open folder above it.
+  public static final String QP_IS_OPEN = "is_open";
   public static final String QP_TABLE = "table";
   public static final String QP_MAX_SPANS = "max_spans";
   public static final String QP_MIN_DURATION_MS = "min_duration_ms";

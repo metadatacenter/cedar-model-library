@@ -10,6 +10,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -159,5 +160,77 @@ class ResourceVersionTest {
     assertTrue(first.compareTo(second) < 0);
     assertTrue(second.compareTo(first) > 0);
     assertEquals(0, first.compareTo(ResourceVersion.forValueWithValidation("invalid-a")));
+  }
+
+  // The search index filters and sorts versions by this key, so each part is padded to the ten digits
+  // the largest int has.
+  @Test
+  void theSortableKeyPadsEachPartToTenDigits() {
+    assertEquals("0000000000.0000000000.0000000001", ResourceVersion.forValueWithValidation("0.0.1").sortableKey());
+    assertEquals("0000000001.0000000002.0000000003", ResourceVersion.forValueWithValidation("1.2.3").sortableKey());
+    assertEquals("0000000001.0000000010.0000000000", ResourceVersion.forValueWithValidation("1.10.0").sortableKey());
+    assertEquals("2147483647.2147483647.2147483647",
+        ResourceVersion.forValueWithValidation("2147483647.2147483647.2147483647").sortableKey());
+    assertEquals(ResourceVersion.ZERO_ZERO_ONE.sortableKey(),
+        ResourceVersion.forValueWithValidation("0.0.1").sortableKey());
+  }
+
+  // A string comparison of the keys must order versions exactly as compareTo does, including where a
+  // string comparison of the versions themselves gets it wrong: 1.10.0 after 1.9.9, 10.0.0 after 9.0.0.
+  @Test
+  void sortableKeysOrderAsTheVersionsDo() {
+    List<String> ascending = List.of("0.0.1", "0.0.2", "0.0.10", "0.1.0", "0.9.9", "0.10.0", "1.0.0", "1.2.3",
+        "1.9.9", "1.10.0", "2.0.0", "9.0.0", "10.0.0", "2147483647.0.0", "2147483647.2147483647.2147483647");
+    for (int i = 0; i < ascending.size(); i++) {
+      for (int j = 0; j < ascending.size(); j++) {
+        ResourceVersion first = ResourceVersion.forValueWithValidation(ascending.get(i));
+        ResourceVersion second = ResourceVersion.forValueWithValidation(ascending.get(j));
+        assertEquals(Integer.signum(first.compareTo(second)),
+            Integer.signum(first.sortableKey().compareTo(second.sortableKey())),
+            ascending.get(i) + " against " + ascending.get(j));
+        assertEquals(Integer.signum(Integer.compare(i, j)),
+            Integer.signum(first.sortableKey().compareTo(second.sortableKey())),
+            ascending.get(i) + " against " + ascending.get(j));
+      }
+    }
+  }
+
+  // Every key has the same length, so a range over keys is a range over versions.
+  @Test
+  void everySortableKeyHasTheSameLength() {
+    for (String value : List.of("0.0.1", "1.2.3", "1.10.0", "123.45.6789", "2147483647.2147483647.2147483647")) {
+      assertEquals(32, ResourceVersion.forValueWithValidation(value).sortableKey().length(), value);
+    }
+  }
+
+  // An unversioned or malformed version has no key, so the index omits it instead of sorting text.
+  @Test
+  void aVersionThatIsNotValidHasNoSortableKeyAndNoParts() {
+    for (String value : Arrays.asList(null, "", "0.0.0", "01.0.0", "1.0", "1.0.0.0", "1.0.0-SNAPSHOT", "v1.0.0",
+        " 1.0.0", "a.b.c", "-1.2.3", "2147483648.0.0", "0.2147483648.0", "0.0.2147483648")) {
+      ResourceVersion version = ResourceVersion.forValueWithValidation(value);
+      assertFalse(version.isValid(), String.valueOf(value));
+      assertNull(version.sortableKey(), String.valueOf(value));
+      assertNull(version.getMajor(), String.valueOf(value));
+      assertNull(version.getMinor(), String.valueOf(value));
+      assertNull(version.getPatch(), String.valueOf(value));
+    }
+  }
+
+  @Test
+  void aValidVersionExposesItsParts() {
+    ResourceVersion version = ResourceVersion.forValueWithValidation("1.10.2147483647");
+
+    assertEquals(1, version.getMajor());
+    assertEquals(10, version.getMinor());
+    assertEquals(Integer.MAX_VALUE, version.getPatch());
+  }
+
+  // The parts and the key are not part of the version's JSON, which stays the version string.
+  @Test
+  void theSortableKeyDoesNotChangeTheJson() throws Exception {
+    ObjectMapper mapper = new ObjectMapper();
+
+    assertEquals("\"1.10.0\"", mapper.writeValueAsString(ResourceVersion.forValueWithValidation("1.10.0")));
   }
 }

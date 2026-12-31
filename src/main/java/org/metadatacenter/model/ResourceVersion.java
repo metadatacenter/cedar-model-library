@@ -54,6 +54,37 @@ public class ResourceVersion implements Comparable<ResourceVersion> {
     return valid;
   }
 
+  /** The major number of a valid version, and null for one that is not valid. */
+  public @Nullable Integer getMajor() {
+    return valid ? major : null;
+  }
+
+  /** The minor number of a valid version, and null for one that is not valid. */
+  public @Nullable Integer getMinor() {
+    return valid ? minor : null;
+  }
+
+  /** The patch number of a valid version, and null for one that is not valid. */
+  public @Nullable Integer getPatch() {
+    return valid ? patch : null;
+  }
+
+  /**
+   * The version as a string that sorts as the version does, for an index that orders and ranges over
+   * text: each part zero-padded to the ten digits the largest int needs, joined by dots. So
+   * {@code 1.10.0} is {@code 0000000001.0000000010.0000000000} and sorts after {@code 1.9.9}, which a
+   * plain string comparison of the versions does not do. Null for a version that is not valid.
+   */
+  public @Nullable String sortableKey() {
+    Integer major = this.major;
+    Integer minor = this.minor;
+    Integer patch = this.patch;
+    if (!valid || major == null || minor == null || patch == null) {
+      return null;
+    }
+    return String.format(java.util.Locale.ROOT, "%010d.%010d.%010d", major, minor, patch);
+  }
+
   public static ResourceVersion forValueWithValidation(String value) {
     return new ResourceVersion(value);
   }
